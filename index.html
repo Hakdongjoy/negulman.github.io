@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김동준 | Java 백엔드 개발자</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --accent: #00d4ff;
+            --accent2: #ff6b35;
+            --dark: #050508;
+            --dark2: #0c0c12;
+            --text: #e8e8f0;
+            --muted: #7a7a9a;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--dark);
+            color: var(--text);
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1.4rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(5,5,8,0.95) 0%, transparent 100%);
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.4rem;
+            color: var(--accent);
+            letter-spacing: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.7rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+
+        /* HERO */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0 2rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 60%, rgba(0,212,255,0.06) 0%, transparent 65%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,107,53,0.04) 0%, transparent 50%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+            background-size: 70px 70px;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.7rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.3s forwards;
+        }
+
+        .hero-name {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(5rem, 16vw, 13rem);
+            line-height: 0.88;
+            background: linear-gradient(160deg, #ffffff 0%, var(--accent) 55%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.5s forwards;
+        }
+
+        .hero-title {
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            color: var(--muted);
+            margin-top: 2rem;
+            letter-spacing: 0.5px;
+            max-width: 560px;
+            line-height: 1.9;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.7s forwards;
+        }
+
+        .hero-title strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .hero-contact {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 3rem;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.9s forwards;
+        }
+
+        .hero-contact a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .hero-contact a:hover { color: var(--accent); }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.2s forwards;
+        }
+
+        .scroll-hint span {
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            animation: pulse 2.5s ease infinite;
+        }
+
+        /* SECTION BASE */
+        section {
+            min-height: 100vh;
+            padding: 9rem 2rem;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(3rem, 6vw, 5rem);
+            line-height: 1;
+            margin-bottom: 4rem;
+        }
+
+        /* REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .d1 { transition-delay: 0.1s; }
+        .d2 { transition-delay: 0.2s; }
+        .d3 { transition-delay: 0.3s; }
+        .d4 { transition-delay: 0.4s; }
+        .d5 { transition-delay: 0.5s; }
+
+        /* SKILLS */
+        #skills { background: var(--dark2); }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-card {
+            border: 1px solid rgba(0,212,255,0.1);
+            padding: 2rem;
+            position: relative;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        .skill-card:hover {
+            border-color: rgba(0,212,255,0.25);
+            transform: translateY(-3px);
+        }
+
+        .skill-card h3 {
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+        }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        .tag {
+            background: rgba(0,212,255,0.06);
+            border: 1px solid rgba(0,212,255,0.12);
+            color: var(--text);
+            padding: 0.3rem 0.75rem;
+            font-size: 0.78rem;
+        }
+
+        /* AI WORKFLOW */
+        #ai-workflow { background: var(--dark); }
+
+        .ai-desc {
+            color: var(--muted);
+            font-size: 0.9rem;
+            max-width: 580px;
+            line-height: 1.9;
+            margin-bottom: 4rem;
+        }
+
+        .ai-desc strong { color: var(--text); }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .steps::after {
+            content: '';
+            position: absolute;
+            top: 2.8rem;
+            left: 18%;
+            right: 18%;
+            height: 1px;
+            background: linear-gradient(to right, var(--accent), var(--accent2));
+            pointer-events: none;
+        }
+
+        .step {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .step:hover {
+            border-color: rgba(0,212,255,0.2);
+            transform: translateY(-4px);
+        }
+
+        .step-num {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .step-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+
+        .step-body {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* EXPERIENCE */
+        #experience { background: var(--dark2); }
+
+        .timeline { position: relative; }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--accent), rgba(0,212,255,0.1) 80%, transparent);
+        }
+
+        .timeline-item {
+            padding-left: 2.8rem;
+            margin-bottom: 5rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 10px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .t-period {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+        }
+
+        .t-company {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.3rem;
+        }
+
+        .t-role {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 2rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* PROJECT CARD */
+        .pcard {
+            background: rgba(255,255,255,0.018);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 2rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, background 0.3s;
+        }
+
+        .pcard::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(to right, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .pcard:hover {
+            border-color: rgba(0,212,255,0.18);
+            background: rgba(0,212,255,0.02);
+        }
+
+        .pcard:hover::after { opacity: 1; }
+
+        .pcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .pcard-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.5;
+            max-width: 65%;
+        }
+
+        .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+        .badge {
+            font-size: 0.6rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.25rem 0.7rem;
+            border: 1px solid;
+        }
+
+        .b-cyan { color: var(--accent); border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.06); }
+        .b-orange { color: var(--accent2); border-color: rgba(255,107,53,0.4); background: rgba(255,107,53,0.06); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem 0;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat { text-align: center; }
+
+        .stat-val {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.2rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .stat-key {
+            font-size: 0.6rem;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 0.3rem;
+        }
+
+        .achievements {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .achievements li {
+            font-size: 0.83rem;
+            color: var(--muted);
+            padding-left: 1.2rem;
+            position: relative;
+            line-height: 1.65;
+        }
+
+        .achievements li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 0.75rem;
+        }
+
+        .achievements li strong { color: var(--text); }
+
+        .pstack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 1.5rem;
+        }
+
+        .stag {
+            font-size: 0.68rem;
+            color: var(--muted);
+            padding: 0.2rem 0.6rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        /* EDUCATION */
+        #education {
+            background: var(--dark);
+            min-height: auto;
+            padding: 7rem 2rem;
+        }
+
+        .edu-card {
+            border: 1px solid rgba(255,255,255,0.07);
+            padding: 2.5rem;
+            max-width: 580px;
+            position: relative;
+        }
+
+        .edu-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, var(--accent), transparent);
+        }
+
+        .edu-year { font-size: 0.65rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 0.5rem; }
+        .edu-school { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .edu-dept { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+        /* CONTACT */
+        #contact {
+            background: var(--dark2);
+            min-height: auto;
+            padding: 7rem 2rem;
+            text-align: center;
+        }
+
+        .contact-name {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(3.5rem, 9vw, 7rem);
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2.5rem;
+        }
+
+        .clinks {
+            display: flex;
+            justify-content: center;
+            gap: 3.5rem;
+            flex-wrap: wrap;
+        }
+
+        .clink {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.82rem;
+            letter-spacing: 1.5px;
+            transition: color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .clink:hover { color: var(--accent); }
+
+        .clink .clabel {
+            font-size: 0.6rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            section { padding: 6rem 1.2rem; }
+            .steps { grid-template-columns: 1fr; }
+            .steps::after { display: none; }
+            .stats { grid-template-columns: repeat(3, 1fr); }
+            .hero-contact { flex-direction: column; gap: 0.8rem; }
+            .pcard-name { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">KDJ</div>
+    <ul class="nav-links">
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#ai-workflow">AI</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <p class="hero-eyebrow">Java Backend Developer · 경력 4년 9개월</p>
+    <h1 class="hero-name">김동준</h1>
+    <p class="hero-title">
+        API 설계·구축·운영, <strong>AI를 개발 프로세스에 통합한</strong><br>Java 백엔드 개발자
+    </p>
+    <div class="hero-contact">
+        <a href="tel:01020750785">010-2075-0785</a>
+        <a href="mailto:sppleqwe123@gmail.com">sppleqwe123@gmail.com</a>
+    </div>
+    <div class="scroll-hint">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+    <div class="container">
+        <p class="section-label reveal">Technical Stack</p>
+        <h2 class="section-title reveal d1">기술 스택</h2>
+        <div class="skills-grid">
+            <div class="skill-card reveal d1">
+                <h3>Backend</h3>
+                <div class="tags">
+                    <span class="tag">Java</span>
+                    <span class="tag">Spring Boot</span>
+                    <span class="tag">Spring Framework</span>
+                    <span class="tag">eGovFrame</span>
+                    <span class="tag">JSP</span>
+                </div>
+            </div>
+            <div class="skill-card reveal d2">
+                <h3>Database</h3>
+                <div class="tags">
+                    <span class="tag">Oracle</span>
+                    <span class="tag">SQL</span>
+                    <span class="tag">PL/SQL</span>
+                    <span class="tag">쿼리 최적화</span>
+                </div>
+            </div>
+            <div class="skill-card reveal d3">
+                <h3>Infra</h3>
+                <div class="tags">
+                    <span class="tag">Linux</span>
+                    <span class="tag">CentOS</span>
+                    <span class="tag">Ubuntu</span>
+                    <span class="tag">Jboss</span>
+                    <span class="tag">Apache</span>
+                    <span class="tag">서버 이중화</span>
+                </div>
+            </div>
+            <div class="skill-card reveal d4">
+                <h3>AI Tools</h3>
+                <div class="tags">
+                    <span class="tag">Gemini CLI</span>
+                    <span class="tag">Claude Code</span>
+                    <span class="tag">ChatGPT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AI WORKFLOW -->
+<section id="ai-workflow">
+    <div class="container">
+        <p class="section-label reveal">Differentiation</p>
+        <h2 class="section-title reveal d1">AI 개발 프로세스</h2>
+        <p class="ai-desc reveal d2">
+            단순 질의응답이 아닌, <strong>개발 워크플로우 자체에 AI를 통합</strong>합니다.<br>
+            기능 구현 시 분석 → 영향도 체크 → 단계별 계획의 3단계 프로세스를 거쳐
+            사이드 이펙트를 사전 차단하고, 3인 규모 프로젝트를 1인 단독으로 수행합니다.
+        </p>
+        <div class="steps">
+            <div class="step reveal d2">
+                <div class="step-num">01</div>
+                <div class="step-name">요구사항 분석</div>
+                <div class="step-body">기능 구현 전 AI에 요구사항 분석 의뢰, 구현 방향과 리스크를 사전에 파악</div>
+            </div>
+            <div class="step reveal d3">
+                <div class="step-num">02</div>
+                <div class="step-name">영향도 체크</div>
+                <div class="step-body">기존 코드 및 다른 기능에 미치는 사이드 이펙트를 AI로 사전 검토하여 안정성 확보</div>
+            </div>
+            <div class="step reveal d4">
+                <div class="step-num">03</div>
+                <div class="step-name">단계별 구현</div>
+                <div class="step-body">즉각 편집 없이 단계별 개발 계획을 수립한 후 순차 구현, 코드 품질 유지</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+    <div class="container">
+        <p class="section-label reveal">Career</p>
+        <h2 class="section-title reveal d1">경력 4년 9개월</h2>
+        <div class="timeline">
+
+            <!-- 집현전소프트 -->
+            <div class="timeline-item reveal">
+                <div class="t-period">2024.10 — 현재</div>
+                <div class="t-company">주식회사 집현전소프트</div>
+                <div class="t-role">1365 자원봉사-기부통합관리 운영팀 · 대리</div>
+
+                <!-- 모바일자원봉사증 -->
+                <div class="pcard reveal d1">
+                    <div class="pcard-header">
+                        <div class="pcard-name">디지털 서비스 개방 모바일자원봉사증 API 서버 구축/개발 및 운영</div>
+                        <div class="badges">
+                            <span class="badge b-orange">진행 중</span>
+                            <span class="badge b-cyan">참여율 100%</span>
+                        </div>
+                    </div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-val">11</div>
+                            <div class="stat-key">연계 기관</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-val">14</div>
+                            <div class="stat-key">API 수</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-val">1인</div>
+                            <div class="stat-key">단독 수행</div>
+                        </div>
+                    </div>
+                    <ul class="achievements">
+                        <li>자원봉사 활동 이력을 모바일로 증명하는 <strong>디지털 증서 발급 API</strong> 설계·구축·운영 1인 단독 수행</li>
+                        <li><strong>11개 기관 연계, 총 14개 API</strong> 구성 (역방향 알림성 API 포함)</li>
+                        <li>AI 워크플로우(분석 → 영향도 체크 → 단계별 구현) 적용으로 안정적 개발 진행 중</li>
+                    </ul>
+                    <div class="pstack">
+                        <span class="stag">Gemini CLI</span><span class="stag">Claude Code</span>
+                        <span class="stag">eGovFrame</span><span class="stag">JAVA</span>
+                        <span class="stag">Jboss</span><span class="stag">Linux</span>
+                        <span class="stag">Apache</span><span class="stag">SQL</span>
+                    </div>
+                </div>
+
+                <!-- 1365 API 서버 -->
+                <div class="pcard reveal d2">
+                    <div class="pcard-header">
+                        <div class="pcard-name">디지털 서비스 개방 1365 자원봉사 API 서버 구축/개발 및 운영</div>
+                        <div class="badges">
+                            <span class="badge b-cyan">2025.03 — 2025.09</span>
+                            <span class="badge b-cyan">참여율 100%</span>
+                        </div>
+                    </div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-val">66%</div>
+                            <div class="stat-key">인력비용 절감</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-val">9</div>
+                            <div class="stat-key">연계 기관</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-val">100%</div>
+                            <div class="stat-key">무장애 가동률</div>
+                        </div>
+                    </div>
+                    <ul class="achievements">
+                        <li><strong>3인 투입 예정 프로젝트를 AI 워크플로우 적용으로 1인 단독 수행</strong>, 인력 비용 약 66% 절감</li>
+                        <li>리눅스(Jboss) 서버 이중화/로드밸런싱 구축으로 <strong>런칭 후 무장애 운영 (가동률 100%)</strong></li>
+                        <li>삼성전자·우리은행·카카오뱅크 등 <strong>9개 기관 연계 테스트 완료</strong> 및 안정적 운영</li>
+                        <li>API키 암호화·해시 체크섬으로 위변조 방지, Quartz 배치로 알림 자동화 구현</li>
+                    </ul>
+                    <div class="pstack">
+                        <span class="stag">Gemini CLI</span><span class="stag">Claude Code</span>
+                        <span class="stag">eGovFrame</span><span class="stag">JAVA</span>
+                        <span class="stag">Jboss</span><span class="stag">Linux</span>
+                        <span class="stag">Apache</span><span class="stag">SQL</span>
+                    </div>
+                </div>
+
+                <!-- 1365 포털 유지보수 -->
+                <div class="pcard reveal d3">
+                    <div class="pcard-header">
+                        <div class="pcard-name">1365 자원봉사 포털 유지보수 및 고도화</div>
+                        <div class="badges">
+                            <span class="badge b-cyan">2024.10 — 2026.02</span>
+                            <span class="badge b-cyan">참여율 25%</span>
+                        </div>
+                    </div>
+                    <ul class="achievements">
+                        <li>모바일 신분증·QR·앱 푸시 <strong>인증 3종 기능 출시 후 관련 오류 0건</strong></li>
+                        <li>통합검색 모듈 최신화 및 2개 사이트 시스템 통합 프론트/백엔드 구현</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 와이즈인포텍 -->
+            <div class="timeline-item reveal">
+                <div class="t-period">2021.11 — 2024.01 · 2년 3개월</div>
+                <div class="t-company">(주)와이즈인포텍</div>
+                <div class="t-role">티시스 남대문 · 전임 · SKbroadband 정보시스템 개발·운영 (10명 팀, 담당 약 20%)</div>
+
+                <div class="pcard reveal d1">
+                    <div class="pcard-header">
+                        <div class="pcard-name">SKbroadband 정보시스템 고객/운영관리</div>
+                        <div class="badges">
+                            <span class="badge b-cyan">참여율 약 20%</span>
+                        </div>
+                    </div>
+                    <ul class="achievements">
+                        <li>SKbroadband & Tbroad 고객 자동 생성 기능 구현으로 <strong>월 200건 이상의 수동 업무 자동화</strong></li>
+                        <li>무선통신 단기다회선 가입제한 로직 구현 및 파트별 대규모 자료 추출 수행</li>
+                    </ul>
+                </div>
+
+                <div class="pcard reveal d2">
+                    <div class="pcard-header">
+                        <div class="pcard-name">VoIP 유선업무 유지보수 및 프로비저닝</div>
+                    </div>
+                    <ul class="achievements">
+                        <li><strong>월 100~200회선 규모</strong>의 기업용 유선전화 프로비저닝 연동 처리 및 인터페이스 관리</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 엠씨에스텍 -->
+            <div class="timeline-item reveal">
+                <div class="t-period">2020.12 — 2021.11 · 1년</div>
+                <div class="t-company">(주)엠씨에스텍</div>
+                <div class="t-role">한전KDN 파견팀 · 사원</div>
+
+                <div class="pcard reveal d1">
+                    <div class="pcard-header">
+                        <div class="pcard-name">한전KDN 차세대 전력판매시스템 유지보수</div>
+                    </div>
+                    <ul class="achievements">
+                        <li>아파트 TOU(계시별 요금제) 사용량 조회를 위한 모바일 앱 연동 및 GUI 구현</li>
+                        <li><strong>관련 테이블 40개 전수 점검</strong>, 수십 건의 잠재 오류 사전 발견 및 대응</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+    <div class="container">
+        <p class="section-label reveal">Education</p>
+        <h2 class="section-title reveal d1">학력 및 활동</h2>
+        <div class="edu-card reveal d2">
+            <div class="edu-year">2013 — 2019</div>
+            <div class="edu-school">인덕대학교</div>
+            <div class="edu-dept">컴퓨터 소프트웨어학과 (전공심화) · 학점 3.6 / 4.5</div>
+            <ul class="achievements">
+                <li>컴퓨터소프트웨어학과 <strong>보안솔루션 동아리 회장</strong> 역임</li>
+                <li>C, C++, JAVA 언어 세미나 진행</li>
+                <li>학과 <strong>근로학생 및 실습조교</strong> 업무 수행</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="container">
+        <p class="section-label reveal">Get In Touch</p>
+        <div class="contact-name reveal d1">김동준</div>
+        <div class="clinks reveal d2">
+            <a href="tel:01020750785" class="clink">
+                <span class="clabel">Phone</span>
+                <span>010-2075-0785</span>
+            </a>
+            <a href="mailto:sppleqwe123@gmail.com" class="clink">
+                <span class="clabel">Email</span>
+                <span>sppleqwe123@gmail.com</span>
+            </a>
+            <a href="https://github.com/Hakdongjoy" target="_blank" class="clink">
+                <span class="clabel">GitHub</span>
+                <span>Hakdongjoy</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) e.target.classList.add('visible');
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const grid = document.querySelector('.hero-grid');
+        if (grid) grid.style.transform = `translateY(${y * 0.25}px)`;
+    }, { passive: true });
+</script>
+</body>
+</html>
